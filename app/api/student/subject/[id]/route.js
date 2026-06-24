@@ -28,7 +28,7 @@ export async function GET(request, { params }) {
 
     // 3. Fetch grades for these lessons
     const gradesRes = await executeQuery(`
-      SELECT G.LessonId, G.Grade, G.AbsenceType, G.InputTime
+      SELECT G.LessonId, G.Grade, G.AbsenceType, G.LatenessMinutes, G.InputTime
       FROM Grades G
       JOIN Lessons L ON G.LessonId = L.Id
       WHERE L.SubjectId = @subjectId AND G.StudentId = @studentId

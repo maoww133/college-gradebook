@@ -105,7 +105,7 @@ export async function POST(request) {
         if (checkRes.recordset.length > 0) {
           await executeQuery(`
             UPDATE Grades 
-            SET Grade = @grade, AbsenceType = @absenceType, InputTime = GETDATE()
+            SET Grade = @grade, AbsenceType = @absenceType, LatenessMinutes = NULL, InputTime = GETDATE()
             WHERE LessonId = @lessonId AND StudentId = @studentId
           `, { 
             grade: dbGrade, 

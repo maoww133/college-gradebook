@@ -55,28 +55,8 @@ export async function GET(request, { params }) {
 
     const submission = submissionRes.recordset[0] || null;
 
-    // 4. Fetch comments if a submission exists
+    // 4. Fetch comments if a submission exists (comments are returned directly in submission.Comment)
     let comments = [];
-    if (submission) {
-      const commentsRes = await executeQuery(`
-        SELECT C.Id, C.Text, C.CreatedAt, U.FullName AS AuthorName, U.Role AS AuthorRole, U.Id AS AuthorId
-        FROM LabSubmissions Sub
-        -- For comments, we can just use the submission Id directly or match by syllabus and students
-        -- Wait, the db-init.sql did not create a separate Comments table. Wait! Let's check db-init.sql:
-        -- LabSubmissions has Comment and Grade columns, but wait, the project requirement says "see comments from teacher".
-        -- In db-init.sql we had: LabSubmissions table has Comment NVARCHAR(MAX) column.
-        -- Wait, if there is a separate comments/discussion log, did we create a Comments table?
-        -- No, in db-init.sql we did not define a Comments table! Oh! In db-init.sql, LabSubmissions has a single Comment column for teacher grading comment.
-        -- But wait! To allow multiple comments, or a conversation, did we need a Comments table?
-        -- The requirement says: "видеть комментарии преподавателя, отметку... возможность комментирования работ преподавателем".
-        -- Having the Comment column in LabSubmissions is sufficient for the teacher grading comment! But we can also add a comments discussion log.
-        -- Let's check: if we only have the single Comment column in LabSubmissions, then that is our comment! We don't need a separate Comments table, we can just use the Comment column of LabSubmissions.
-        -- But if we want to allow comments conversation, we could add a Comments table. Let's see: using the Comment column in LabSubmissions is very simple and fully satisfies "comments from teacher". Let's stick to the Comment column in LabSubmissions for simplicity and robustness!
-        -- Wait, let's look at the database schema in db-init.sql. Yes, LabSubmissions has "Comment NVARCHAR(MAX) NULL".
-        -- Let's check: we can just retrieve this Comment column!
-      `);
-      // Since it's a single comment, we can return the submission.Comment directly in the submission object! We don't need to query another table.
-    }
 
     return new Response(JSON.stringify({
       lab,

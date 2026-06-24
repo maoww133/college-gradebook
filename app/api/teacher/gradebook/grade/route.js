@@ -10,7 +10,7 @@ export async function POST(request) {
       return new Response(JSON.stringify({ error: 'Не авторизован' }), { status: 401 });
     }
 
-    let { lessonId, studentId, grade, absenceType, autoDetect } = await request.json();
+    let { lessonId, studentId, grade, absenceType, autoDetect, latenessMinutes } = await request.json();
 
     if (!lessonId || !studentId) {
       return new Response(JSON.stringify({ error: 'Не указаны lessonId или studentId' }), { status: 400 });
@@ -34,9 +34,30 @@ export async function POST(request) {
                          now.getDate() === lessonDate.getDate();
 
       if (isSameDate) {
-        // Parse lesson times (HH:MM:SS)
-        const [startH, startM, startS] = lesson.StartTime.split(':').map(Number);
-        const [endH, endM, endS] = lesson.EndTime.split(':').map(Number);
+        // Parse lesson times (HH:MM:SS) safely
+        let startH, startM, startS;
+        if (typeof lesson.StartTime === 'string') {
+          const timeStr = lesson.StartTime.includes('T') ? lesson.StartTime.split('T')[1] : lesson.StartTime;
+          [startH, startM, startS] = timeStr.split(':').map(Number);
+        } else if (lesson.StartTime instanceof Date) {
+          startH = lesson.StartTime.getUTCHours();
+          startM = lesson.StartTime.getUTCMinutes();
+          startS = lesson.StartTime.getUTCSeconds();
+        } else {
+          [startH, startM, startS] = [0, 0, 0];
+        }
+
+        let endH, endM, endS;
+        if (typeof lesson.EndTime === 'string') {
+          const timeStr = lesson.EndTime.includes('T') ? lesson.EndTime.split('T')[1] : lesson.EndTime;
+          [endH, endM, endS] = timeStr.split(':').map(Number);
+        } else if (lesson.EndTime instanceof Date) {
+          endH = lesson.EndTime.getUTCHours();
+          endM = lesson.EndTime.getUTCMinutes();
+          endS = lesson.EndTime.getUTCSeconds();
+        } else {
+          [endH, endM, endS] = [0, 0, 0];
+        }
 
         const lessonStart = new Date(now);
         lessonStart.setHours(startH, startM, startS, 0);
@@ -50,6 +71,7 @@ export async function POST(request) {
         if (now > lateThreshold && now <= lessonEnd) {
           absenceType = 'LATE';
           grade = null; // Clear grade if marked late/absent initially, or keep
+          latenessMinutes = Math.round((now.getTime() - lessonStart.getTime()) / (60 * 1000));
         } else if (now > lessonEnd) {
           absenceType = 'ABSENT';
           grade = null;
@@ -60,6 +82,7 @@ export async function POST(request) {
     // Convert empty strings to nulls
     const dbGrade = grade === '' || grade === undefined ? null : Number(grade);
     const dbAbsence = absenceType === '' || absenceType === undefined ? null : absenceType;
+    const dbLateness = dbAbsence === 'LATE' ? (latenessMinutes ? Number(latenessMinutes) : null) : null;
 
     // Check if record exists
     const checkRes = await executeQuery('SELECT Id FROM Grades WHERE LessonId = @lessonId AND StudentId = @studentId', { lessonId, studentId });
@@ -74,15 +97,15 @@ export async function POST(request) {
         // Update
         await executeQuery(`
           UPDATE Grades 
-          SET Grade = @grade, AbsenceType = @absenceType, InputTime = GETDATE()
+          SET Grade = @grade, AbsenceType = @absenceType, LatenessMinutes = @latenessMinutes, InputTime = GETDATE()
           WHERE LessonId = @lessonId AND StudentId = @studentId
-        `, { grade: dbGrade, absenceType: dbAbsence, lessonId, studentId });
+        `, { grade: dbGrade, absenceType: dbAbsence, latenessMinutes: dbLateness, lessonId, studentId });
       } else {
         // Insert
         await executeQuery(`
-          INSERT INTO Grades (LessonId, StudentId, Grade, AbsenceType, InputTime)
-          VALUES (@lessonId, @studentId, @grade, @absenceType, GETDATE())
-        `, { grade: dbGrade, absenceType: dbAbsence, lessonId, studentId });
+          INSERT INTO Grades (LessonId, StudentId, Grade, AbsenceType, LatenessMinutes, InputTime)
+          VALUES (@lessonId, @studentId, @grade, @absenceType, @latenessMinutes, GETDATE())
+        `, { grade: dbGrade, absenceType: dbAbsence, latenessMinutes: dbLateness, lessonId, studentId });
       }
     }
 
@@ -104,7 +127,7 @@ export async function POST(request) {
 
     await notificationBroker.send(studentId, notifyMessage);
 
-    return new Response(JSON.stringify({ success: true, absenceType: dbAbsence, grade: dbGrade }), { status: 200 });
+    return new Response(JSON.stringify({ success: true, absenceType: dbAbsence, grade: dbGrade, latenessMinutes: dbLateness }), { status: 200 });
   } catch (err) {
     console.error('Failed to update grade:', err);
     return new Response(JSON.stringify({ error: 'Внутренняя ошибка сервера' }), { status: 500 });

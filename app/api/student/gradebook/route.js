@@ -27,7 +27,7 @@ export async function GET() {
 
     // 3. Fetch all grades/absences for this student
     const gradesRes = await executeQuery(`
-      SELECT G.LessonId, G.Grade, G.AbsenceType, G.InputTime
+      SELECT G.LessonId, G.Grade, G.AbsenceType, G.LatenessMinutes, G.InputTime
       FROM Grades G
       WHERE G.StudentId = @studentId
     `, { studentId: user.id });
