@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Check if already logged in
   useEffect(() => {
     async function checkAuth() {
       try {
