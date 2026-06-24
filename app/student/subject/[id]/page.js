@@ -35,6 +35,16 @@ export default function StudentSubjectDetails({ params }) {
 
   const { subject, lessons, grades, syllabus } = data;
 
+  const formatTime = (timeObj) => {
+    if (typeof timeObj === 'string') {
+      if (timeObj.includes('T')) {
+        return timeObj.split('T')[1].substring(0, 5);
+      }
+      return timeObj.substring(0, 5);
+    }
+    return '00:00';
+  };
+
   // Calculations
   const numericGrades = grades.filter(g => g.Grade).map(g => g.Grade);
   const syllabusGrades = syllabus.filter(s => s.SubGrade !== null).map(s => s.SubGrade);
@@ -51,7 +61,7 @@ export default function StudentSubjectDetails({ params }) {
     : '100%';
 
   const labs = syllabus.filter(s => s.Type === 'LAB');
-  const completedLabsCount = labs.filter(l => l.SubGrade !== null).length;
+  const completedLabsCount = labs.filter(l => l.SubGrade !== null && l.SubGrade >= 3).length;
 
   return (
     <div>
@@ -200,21 +210,31 @@ export default function StudentSubjectDetails({ params }) {
                         {new Date(lesson.Date).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })}
                       </span>
                       <span className="text-secondary" style={{ marginLeft: '16px', fontSize: '0.85rem' }}>
-                        ⏰ {lesson.StartTime.substring(0, 5)} - {lesson.EndTime.substring(0, 5)}
+                        ⏰ {formatTime(lesson.StartTime)} - {formatTime(lesson.EndTime)}
                       </span>
                     </div>
 
                     <div>
                       {grade ? (
-                        grade.Grade ? (
-                          <span className={`grade-badge grade-${grade.Grade}`} style={{ width: '32px', height: '32px' }}>{grade.Grade}</span>
-                        ) : grade.AbsenceType === 'ABSENT' ? (
-                          <span className="absence-badge absent">Н</span>
-                        ) : grade.AbsenceType === 'LATE' ? (
-                          <span className="absence-badge late">О</span>
-                        ) : (
-                          <span style={{ color: 'var(--text-muted)' }}>—</span>
-                        )
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          {grade.Grade !== null && grade.Grade !== undefined && grade.Grade !== '' && (
+                            <span className={`grade-badge grade-${grade.Grade}`} style={{ width: '32px', height: '32px' }}>{grade.Grade}</span>
+                          )}
+                          {grade.AbsenceType === 'ABSENT' && (
+                            <span className="absence-badge absent">Н</span>
+                          )}
+                          {grade.AbsenceType === 'LATE' && (
+                            <span 
+                              className="absence-badge late" 
+                              title={grade.LatenessMinutes ? `Опоздал на ${grade.LatenessMinutes} мин` : 'Опоздал'}
+                            >
+                              {grade.LatenessMinutes ? `О (${grade.LatenessMinutes}м)` : 'О'}
+                            </span>
+                          )}
+                          {(grade.Grade === null || grade.Grade === undefined || grade.Grade === '') && !grade.AbsenceType && (
+                            <span style={{ color: 'var(--text-muted)' }}>—</span>
+                          )}
+                        </div>
                       ) : (
                         <span style={{ color: 'var(--text-muted)' }}>—</span>
                       )}

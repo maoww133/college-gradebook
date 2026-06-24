@@ -186,7 +186,7 @@ export default function StudentLabDetails({ params }) {
                   <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>🤝 Выберите напарников (командная работа):</h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '10px', maxHeight: '150px', overflowY: 'auto', paddingRight: '8px' }}>
                     {classmates.map(c => (
-                      <label key={c.Id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', cursor: 'pointer', padding: '6px 10px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}>
+                      <label key={c.Id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', cursor: 'pointer', padding: '6px 10px', background: 'var(--bg-primary)', borderRadius: '6px' }}>
                         <input
                           type="checkbox"
                           checked={selectedPartners.includes(c.Id)}
@@ -224,7 +224,7 @@ export default function StudentLabDetails({ params }) {
                     border: '2px dashed var(--border-color)',
                     borderRadius: '8px',
                     cursor: 'pointer',
-                    background: 'rgba(15, 23, 42, 0.2)',
+                    background: 'var(--bg-primary)',
                     transition: 'var(--transition)'
                   }}
                   className="upload-dropzone"
@@ -276,7 +276,7 @@ export default function StudentLabDetails({ params }) {
                   </span>
                 )
               ) : (
-                <span style={{ fontSize: '1.1rem', color: 'var(--text-muted)', background: 'rgba(255, 255, 255, 0.05)', padding: '6px 16px', borderRadius: '20px', fontWeight: 600 }}>
+                <span style={{ fontSize: '1.1rem', color: 'var(--text-muted)', background: 'var(--bg-primary)', padding: '6px 16px', borderRadius: '20px', fontWeight: 600 }}>
                   Не сдана
                 </span>
               )}
@@ -306,7 +306,7 @@ export default function StudentLabDetails({ params }) {
             <div className="glass-card">
               <h3>Комментарий преподавателя</h3>
               {submission.Comment ? (
-                <div style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', borderLeft: '3px solid var(--primary)', fontSize: '0.9rem', color: 'var(--text-primary)', fontStyle: 'italic' }}>
+                <div style={{ padding: '12px', background: 'var(--bg-primary)', borderRadius: '8px', borderLeft: '3px solid var(--primary)', fontSize: '0.9rem', color: 'var(--text-primary)', fontStyle: 'italic' }}>
                   &quot;{submission.Comment}&quot;
                 </div>
               ) : (

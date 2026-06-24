@@ -63,16 +63,13 @@ export default function LoginPage() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.circle1}></div>
-      <div className={styles.circle2}></div>
-      
       <div className="glass-card" style={{ width: '100%', maxWidth: '420px', padding: '40px' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '1.8rem', marginBottom: '8px', background: 'linear-gradient(135deg, #fff 0%, #a5b4fc 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <h2 style={{ fontSize: '1.6rem', marginBottom: '8px', color: 'var(--text-primary)' }}>
             Электронный Журнал
           </h2>
-          <p className="text-secondary" style={{ fontSize: '0.9rem' }}>
-            Вход в личный кабинет системы
+          <p className="text-secondary" style={{ fontSize: '0.85rem' }}>
+            Колледж Бизнеса и Права
           </p>
         </div>
 

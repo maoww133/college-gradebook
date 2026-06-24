@@ -45,16 +45,27 @@ export default function StudentGradebook() {
     const grade = grades.find(g => g.LessonId === lesson.Id);
     if (!grade) return <span style={{ color: 'var(--text-muted)' }}>—</span>;
 
-    if (grade.Grade) {
-      return <span className={`grade-badge grade-${grade.Grade}`}>{grade.Grade}</span>;
+    let contents = [];
+    if (grade.Grade !== null && grade.Grade !== undefined && grade.Grade !== '') {
+      contents.push(<span key="g" className={`grade-badge grade-${grade.Grade}`}>{grade.Grade}</span>);
     }
 
     if (grade.AbsenceType === 'ABSENT') {
-      return <span className="absence-badge absent">Н</span>;
+      contents.push(<span key="a" className="absence-badge absent">Н</span>);
+    } else if (grade.AbsenceType === 'LATE') {
+      contents.push(
+        <span 
+          key="l"
+          className="absence-badge late" 
+          title={grade.LatenessMinutes ? `Опоздал на ${grade.LatenessMinutes} мин` : 'Опоздал'}
+        >
+          {grade.LatenessMinutes ? `О (${grade.LatenessMinutes}м)` : 'О'}
+        </span>
+      );
     }
 
-    if (grade.AbsenceType === 'LATE') {
-      return <span className="absence-badge late">О</span>;
+    if (contents.length > 0) {
+      return <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>{contents}</div>;
     }
 
     return <span style={{ color: 'var(--text-muted)' }}>—</span>;
@@ -81,7 +92,7 @@ export default function StudentGradebook() {
     if (subjectId) {
       subjectLabs = subjectLabs.filter(s => s.SubjectId === subjectId);
     }
-    const completedLabs = subjectLabs.filter(l => l.SubGrade !== null).length;
+    const completedLabs = subjectLabs.filter(l => l.SubGrade !== null && l.SubGrade >= 3).length;
     const labsRate = subjectLabs.length > 0
       ? `${completedLabs} / ${subjectLabs.length}`
       : '—';

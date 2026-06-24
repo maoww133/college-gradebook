@@ -32,6 +32,9 @@ export default function TeacherDashboard() {
 
   const formatTime = (timeObj) => {
     if (typeof timeObj === 'string') {
+      if (timeObj.includes('T')) {
+        return timeObj.split('T')[1].substring(0, 5);
+      }
       return timeObj.substring(0, 5);
     }
     return '00:00';

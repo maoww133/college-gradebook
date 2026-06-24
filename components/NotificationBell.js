@@ -81,7 +81,7 @@ export default function NotificationBell() {
       <button 
         onClick={() => setShowDropdown(!showDropdown)} 
         style={{
-          background: 'rgba(255,255,255,0.05)',
+          background: 'var(--bg-primary)',
           border: '1px solid var(--border-color)',
           borderRadius: '50%',
           width: '40px',
@@ -119,12 +119,12 @@ export default function NotificationBell() {
         <div style={{
           position: 'absolute',
           top: '48px',
-          right: '0',
+          left: '-150px',
           width: '320px',
           background: 'var(--bg-secondary)',
           border: '1px solid var(--border-color)',
           borderRadius: 'var(--border-radius)',
-          boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+          boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
           zIndex: 1000,
           maxHeight: '400px',
           overflowY: 'auto',

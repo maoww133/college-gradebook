@@ -30,6 +30,7 @@ export default function TeacherGradebook() {
   // Edit grade form
   const [editGradeVal, setEditGradeVal] = useState('');
   const [editAbsenceVal, setEditAbsenceVal] = useState('');
+  const [editLatenessVal, setEditLatenessVal] = useState('');
   const [autoDetectTardy, setAutoDetectTardy] = useState(false);
   
   // Keyboard grid navigation state
@@ -93,10 +94,12 @@ export default function TeacherGradebook() {
       student,
       lesson,
       currentGrade: gradeRecord?.Grade || '',
-      currentAbsence: gradeRecord?.AbsenceType || ''
+      currentAbsence: gradeRecord?.AbsenceType || '',
+      currentLateness: gradeRecord?.LatenessMinutes || ''
     });
     setEditGradeVal(gradeRecord?.Grade || '');
     setEditAbsenceVal(gradeRecord?.AbsenceType || '');
+    setEditLatenessVal(gradeRecord?.LatenessMinutes || '');
     setAutoDetectTardy(false);
     setShowEditGrade(true);
   };
@@ -133,8 +136,14 @@ export default function TeacherGradebook() {
     let targetAbsence = null;
     let shouldUpdate = false;
 
+    const gradeRecord = grades.find(g => g.StudentId === student.Id && g.LessonId === lesson.Id);
+
     // Check key pressed
-    if (['1', '2', '3', '4', '5'].includes(e.key)) {
+    if (e.key === '0') {
+      targetGrade = gradeRecord?.Grade === 1 ? 10 : 0;
+      targetAbsence = null;
+      shouldUpdate = true;
+    } else if (['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key)) {
       targetGrade = Number(e.key);
       targetAbsence = null;
       shouldUpdate = true;
@@ -235,7 +244,8 @@ export default function TeacherGradebook() {
           studentId: selectedCell.student.Id,
           grade: editGradeVal,
           absenceType: editAbsenceVal,
-          autoDetect: autoDetectTardy
+          autoDetect: autoDetectTardy,
+          latenessMinutes: editAbsenceVal === 'LATE' ? editLatenessVal : null
         })
       });
       const result = await res.json();
@@ -248,7 +258,8 @@ export default function TeacherGradebook() {
               LessonId: selectedCell.lesson.Id,
               StudentId: selectedCell.student.Id,
               Grade: result.grade,
-              AbsenceType: result.absenceType
+              AbsenceType: result.absenceType,
+              LatenessMinutes: result.latenessMinutes
             });
           }
           return list;
@@ -274,7 +285,7 @@ export default function TeacherGradebook() {
         const gradeRecord = grades.find(g => g.StudentId === student.Id && g.LessonId === lesson.Id);
         if (gradeRecord?.Grade) rowData.push(gradeRecord.Grade);
         else if (gradeRecord?.AbsenceType === 'ABSENT') rowData.push('Н');
-        else if (gradeRecord?.AbsenceType === 'LATE') rowData.push('О');
+        else if (gradeRecord?.AbsenceType === 'LATE') rowData.push(gradeRecord.LatenessMinutes ? `О (${gradeRecord.LatenessMinutes} мин)` : 'О');
         else rowData.push('');
       });
       return rowData;
@@ -302,7 +313,7 @@ export default function TeacherGradebook() {
         const gradeRecord = grades.find(g => g.StudentId === student.Id && g.LessonId === lesson.Id);
         if (gradeRecord?.Grade) rowData.push(gradeRecord.Grade);
         else if (gradeRecord?.AbsenceType === 'ABSENT') rowData.push('Н');
-        else if (gradeRecord?.AbsenceType === 'LATE') rowData.push('О');
+        else if (gradeRecord?.AbsenceType === 'LATE') rowData.push(gradeRecord.LatenessMinutes ? `О (${gradeRecord.LatenessMinutes} мин)` : 'О');
         else rowData.push('');
       });
       csvContent += rowData.join(';') + '\n';
@@ -465,7 +476,7 @@ export default function TeacherGradebook() {
           <select 
             value={selectedGroup} 
             onChange={(e) => setSelectedGroup(e.target.value)}
-            style={{ padding: '8px 16px', background: 'rgba(15, 23, 42, 0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+            style={{ padding: '8px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
           >
             {groups.map(g => <option key={g.Id} value={g.Id}>{g.Name}</option>)}
           </select>
@@ -476,14 +487,14 @@ export default function TeacherGradebook() {
           <select 
             value={selectedSubject} 
             onChange={(e) => setSelectedSubject(e.target.value)}
-            style={{ padding: '8px 16px', background: 'rgba(15, 23, 42, 0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+            style={{ padding: '8px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
           >
             {subjects.map(s => <option key={s.Id} value={s.Id}>{s.Name}</option>)}
           </select>
         </div>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-          ⌨️ Выделите клетку: цифры 1-5 (оценка), Н (отсутствие), О (опоздание), Backspace (стереть), Стрелочки (навигация)
+          ⌨️ Выделите клетку: цифры 0-10 (оценка), Н (отсутствие), О (опоздание), Backspace (стереть), Стрелочки (навигация)
         </div>
       </div>
 
@@ -507,7 +518,7 @@ export default function TeacherGradebook() {
                     key={lesson.Id} 
                     style={{ 
                       minWidth: '70px',
-                      background: hoveredCol === lesson.Id ? 'rgba(255,255,255,0.05)' : 'rgba(15, 23, 42, 0.6)',
+                      background: hoveredCol === lesson.Id ? 'var(--primary-glow)' : 'rgba(148, 163, 184, 0.08)',
                       transition: 'var(--transition)'
                     }}
                     onMouseEnter={() => setHoveredCol(lesson.Id)}
@@ -515,7 +526,9 @@ export default function TeacherGradebook() {
                   >
                     <div>{new Date(lesson.Date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      {lesson.StartTime.substring(0, 5)}
+                      {lesson.StartTime && lesson.StartTime.includes('T') 
+                        ? lesson.StartTime.split('T')[1].substring(0, 5) 
+                        : lesson.StartTime?.substring(0, 5)}
                     </div>
                   </th>
                 ))}
@@ -544,13 +557,27 @@ export default function TeacherGradebook() {
                       const isFocusedCell = isFocusedRow && focusedCell?.lessonIndex === lIdx;
                       const isHoveredCol = hoveredCol === lesson.Id;
 
-                      let cellVal = null;
-                      if (gradeRecord?.Grade) {
-                        cellVal = <span className={`grade-badge grade-${gradeRecord.Grade}`}>{gradeRecord.Grade}</span>;
-                      } else if (gradeRecord?.AbsenceType === 'ABSENT') {
-                        cellVal = <span className="absence-badge absent">Н</span>;
+                      let cellVal = [];
+                      if (gradeRecord?.Grade !== null && gradeRecord?.Grade !== undefined && gradeRecord?.Grade !== '') {
+                        cellVal.push(<span key="g" className={`grade-badge grade-${gradeRecord.Grade}`}>{gradeRecord.Grade}</span>);
+                      }
+                      if (gradeRecord?.AbsenceType === 'ABSENT') {
+                        cellVal.push(<span key="a" className="absence-badge absent">Н</span>);
                       } else if (gradeRecord?.AbsenceType === 'LATE') {
-                        cellVal = <span className="absence-badge late">О</span>;
+                        cellVal.push(
+                          <span 
+                            key="l"
+                            className="absence-badge late" 
+                            title={gradeRecord.LatenessMinutes ? `Опоздал на ${gradeRecord.LatenessMinutes} мин` : 'Опоздал'}
+                          >
+                            {gradeRecord.LatenessMinutes ? `О (${gradeRecord.LatenessMinutes}м)` : 'О'}
+                          </span>
+                        );
+                      }
+                      if (cellVal.length > 0) {
+                        cellVal = <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>{cellVal}</div>;
+                      } else {
+                        cellVal = <span style={{ color: 'var(--text-muted)' }}>—</span>;
                       }
 
                       return (
@@ -595,7 +622,7 @@ export default function TeacherGradebook() {
                   value={newLessonDate} 
                   onChange={(e) => setNewLessonDate(e.target.value)} 
                   required 
-                  style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                  style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                 />
               </div>
 
@@ -607,7 +634,7 @@ export default function TeacherGradebook() {
                     value={newLessonStart} 
                     onChange={(e) => setNewLessonStart(e.target.value)} 
                     required 
-                    style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                    style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                   />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -617,7 +644,7 @@ export default function TeacherGradebook() {
                     value={newLessonEnd} 
                     onChange={(e) => setNewLessonEnd(e.target.value)} 
                     required 
-                    style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                    style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                   />
                 </div>
               </div>
@@ -643,21 +670,28 @@ export default function TeacherGradebook() {
 
             <form onSubmit={handleEditGradeSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Оценка (1-5)</label>
+               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Оценка (0-10)</label>
                 <select 
                   value={editGradeVal} 
                   onChange={(e) => {
                     setEditGradeVal(e.target.value);
-                    if (e.target.value) setEditAbsenceVal(''); // clear absence if grade set
+                    if (e.target.value && editAbsenceVal === 'ABSENT') setEditAbsenceVal('');
                   }}
-                  style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                  style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                 >
                   <option value="">Без оценки</option>
-                  <option value="5">5 (Отлично)</option>
-                  <option value="4">4 (Хорошо)</option>
+                  <option value="10">10 (Отлично)</option>
+                  <option value="9">9 (Отлично)</option>
+                  <option value="8">8 (Хорошо)</option>
+                  <option value="7">7 (Хорошо)</option>
+                  <option value="6">6 (Удовл.)</option>
+                  <option value="5">5 (Удовл.)</option>
+                  <option value="4">4 (Удовл.)</option>
                   <option value="3">3 (Удовл.)</option>
-                  <option value="2">2 (Неуд.)</option>
+                  <option value="2">2 (Непроходной)</option>
+                  <option value="1">1 (Непроходной)</option>
+                  <option value="0">0 (Непроходной)</option>
                 </select>
               </div>
 
@@ -667,15 +701,33 @@ export default function TeacherGradebook() {
                   value={editAbsenceVal} 
                   onChange={(e) => {
                     setEditAbsenceVal(e.target.value);
-                    if (e.target.value) setEditGradeVal(''); // clear grade if absence set
+                    if (e.target.value === 'ABSENT') {
+                      setEditGradeVal('');
+                      setEditLatenessVal('');
+                    }
+                    if (e.target.value !== 'LATE') setEditLatenessVal('');
                   }}
-                  style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                  style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                 >
                   <option value="">Присутствовал</option>
                   <option value="ABSENT">Н (Отсутствовал)</option>
                   <option value="LATE">О (Опоздал)</option>
                 </select>
               </div>
+
+              {editAbsenceVal === 'LATE' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Время опоздания (минут)</label>
+                  <input 
+                    type="number"
+                    min="1"
+                    placeholder="Например, 15"
+                    value={editLatenessVal}
+                    onChange={(e) => setEditLatenessVal(e.target.value)}
+                    style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
+                  />
+                </div>
+              )}
 
               {/* Auto detect tardiness option */}
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', cursor: 'pointer', margin: '8px 0' }}>

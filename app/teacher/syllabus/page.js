@@ -159,7 +159,7 @@ export default function TeacherSyllabus() {
     <div>
       <div className="app-header">
         <div>
-          <h1>Программа обучения (Силабус)</h1>
+          <h1>Программа обучения (Колледж Бизнеса и Права)</h1>
           <p className="text-secondary">Управление темами лекций, заданиями лабораторных и сроками сдачи</p>
         </div>
       </div>
@@ -175,7 +175,7 @@ export default function TeacherSyllabus() {
               <select 
                 value={selectedSubject} 
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                style={{ padding: '8px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                style={{ padding: '8px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
               >
                 {subjects.map(s => <option key={s.Id} value={s.Id}>{s.Name}</option>)}
               </select>
@@ -260,7 +260,7 @@ export default function TeacherSyllabus() {
                 onChange={(e) => setTitle(e.target.value)} 
                 placeholder="Например: Лабораторная работа 4..." 
                 required 
-                style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
               />
             </div>
 
@@ -269,7 +269,7 @@ export default function TeacherSyllabus() {
               <select 
                 value={type} 
                 onChange={(e) => setType(e.target.value)}
-                style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
               >
                 <option value="LAB">Лабораторная работа</option>
                 <option value="THEORY">Теория / Лекция</option>
@@ -285,7 +285,7 @@ export default function TeacherSyllabus() {
                 onChange={(e) => setDescription(e.target.value)} 
                 placeholder="Детали задания, ссылки на литературу..." 
                 rows={4}
-                style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff', resize: 'vertical' }}
+                style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)', resize: 'vertical' }}
               />
             </div>
 
@@ -295,7 +295,7 @@ export default function TeacherSyllabus() {
                 type="date" 
                 value={deadline} 
                 onChange={(e) => setDeadline(e.target.value)} 
-                style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
               />
             </div>
 

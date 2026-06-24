@@ -31,14 +31,15 @@ export default function StudentDashboard() {
   };
 
   const formatTime = (timeObj) => {
-    // SQL Server TIME comes back as a JSON object or string with HH:MM:SS
     if (typeof timeObj === 'string') {
+      if (timeObj.includes('T')) {
+        return timeObj.split('T')[1].substring(0, 5);
+      }
       return timeObj.substring(0, 5);
     }
     if (timeObj && timeObj.toISOString) {
       return timeObj.toISOString().substring(11, 16);
     }
-    // Fallback: check if it has hours/minutes
     return '00:00';
   };
 

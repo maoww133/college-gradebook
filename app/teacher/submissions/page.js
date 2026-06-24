@@ -177,18 +177,25 @@ export default function TeacherSubmissions() {
 
             <form onSubmit={handleGradingSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Оценка за работу</label>
+                <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Оценка за работу (0-10)</label>
                 <select 
                   value={gradeVal} 
                   onChange={(e) => setGradeVal(e.target.value)}
                   required
-                  style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff' }}
+                  style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)' }}
                 >
                   <option value="">Выберите оценку</option>
-                  <option value="5">5 (Отлично)</option>
-                  <option value="4">4 (Хорошо)</option>
+                  <option value="10">10 (Отлично)</option>
+                  <option value="9">9 (Отлично)</option>
+                  <option value="8">8 (Хорошо)</option>
+                  <option value="7">7 (Хорошо)</option>
+                  <option value="6">6 (Удовлетворительно)</option>
+                  <option value="5">5 (Удовлетворительно)</option>
+                  <option value="4">4 (Удовлетворительно)</option>
                   <option value="3">3 (Удовлетворительно)</option>
-                  <option value="2">2 (Неудовлетворительно)</option>
+                  <option value="2">2 (Непроходной балл)</option>
+                  <option value="1">1 (Непроходной балл)</option>
+                  <option value="0">0 (Непроходной балл)</option>
                 </select>
               </div>
 
@@ -199,7 +206,7 @@ export default function TeacherSubmissions() {
                   onChange={(e) => setCommentVal(e.target.value)}
                   placeholder="Напишите замечания, недочеты или похвалу..."
                   rows={4}
-                  style={{ padding: '8px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff', resize: 'vertical' }}
+                  style={{ padding: '8px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)', resize: 'vertical' }}
                 />
               </div>
 
