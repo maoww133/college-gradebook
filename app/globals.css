@@ -1,43 +1,71 @@
 /* globals.css */
 
 :root {
-  /* Elegant dark mode color palette */
-  --bg-primary: #0b0f19;
-  --bg-secondary: #131b2e;
-  --bg-card: rgba(26, 36, 57, 0.6);
-  --border-color: rgba(255, 255, 255, 0.08);
+  /* Default Dark Mode Color Tokens */
+  --bg-primary: #0a0f1d;      /* Premium Deep Midnight Blue */
+  --bg-secondary: #121829;    /* Tinted Sidebar / Card BG */
+  --bg-card: #121829;
+  --border-color: rgba(255, 255, 255, 0.08); /* Ultra-thin border */
   --border-hover: rgba(255, 255, 255, 0.15);
   
-  --primary: #4f46e5;
-  --primary-hover: #6366f1;
-  --primary-glow: rgba(79, 70, 229, 0.3);
+  --primary: #5f5af6;         /* Indigo */
+  --primary-hover: #7b78ff;   
+  --primary-glow: rgba(95, 90, 246, 0.12);
   
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #f8fafc;    
+  --text-secondary: #cbd5e1;  
+  --text-muted: #64748b;      
   
   /* Grades colors */
-  --grade-5: #10b981;
-  --grade-5-bg: rgba(16, 185, 129, 0.15);
-  --grade-4: #84cc16;
-  --grade-4-bg: rgba(132, 204, 22, 0.15);
-  --grade-3: #f59e0b;
-  --grade-3-bg: rgba(245, 158, 11, 0.15);
-  --grade-2: #ef4444;
-  --grade-2-bg: rgba(239, 68, 68, 0.15);
+  --color-excellent: #10b981;
+  --color-excellent-bg: rgba(16, 185, 129, 0.12);
+  --color-good: #84cc16;
+  --color-good-bg: rgba(132, 204, 22, 0.12);
+  --color-sat: #f59e0b;
+  --color-sat-bg: rgba(245, 158, 11, 0.12);
+  --color-low: #f97316;
+  --color-low-bg: rgba(249, 115, 22, 0.12);
+  --color-fail: #ef4444;
+  --color-fail-bg: rgba(239, 68, 68, 0.12);
   
   --absent: #f43f5e;
-  --absent-bg: rgba(244, 63, 94, 0.15);
+  --absent-bg: rgba(244, 63, 94, 0.12);
   --late: #eab308;
-  --late-bg: rgba(234, 179, 8, 0.15);
+  --late-bg: rgba(234, 179, 8, 0.12);
   
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
   
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --border-radius: 12px;
+  --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --border-radius: 12px; /* Modern premium rounded UI */
+}
+
+/* Light Theme overrides */
+[data-theme="light"] {
+  --bg-primary: #f4f6fa;      /* Clean background */
+  --bg-secondary: #ffffff;    
+  --bg-card: #ffffff;
+  --border-color: #e2e8f0;    
+  --border-hover: #cbd5e1;    
+  
+  --primary: #4f46e5;         
+  --primary-hover: #3730a3;   
+  --primary-glow: rgba(79, 70, 229, 0.08);
+  
+  --text-primary: #0f172a;    
+  --text-secondary: #334155;  
+  --text-muted: #64748b;      
+  
+  --color-excellent-bg: rgba(16, 185, 129, 0.08);
+  --color-good-bg: rgba(132, 204, 22, 0.08);
+  --color-sat-bg: rgba(245, 158, 11, 0.08);
+  --color-low-bg: rgba(249, 115, 22, 0.08);
+  --color-fail-bg: rgba(239, 68, 68, 0.08);
+  
+  --absent-bg: rgba(244, 63, 94, 0.08);
+  --late-bg: rgba(234, 179, 8, 0.08);
 }
 
 * {
@@ -53,6 +81,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   line-height: 1.5;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 a {
@@ -69,21 +98,20 @@ button, input, select, textarea {
   outline: none;
 }
 
-/* Glassmorphism utility card */
+/* Premium Card Styling with Glassmorphism and Hover float-up */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   padding: 24px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.12);
   transition: var(--transition);
 }
 
 .glass-card:hover {
-  border-color: var(--border-hover);
-  box-shadow: 0 8px 32px 0 rgba(79, 70, 229, 0.05);
+  border-color: rgba(95, 90, 246, 0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.25);
 }
 
 /* Layout wrappers */
@@ -102,6 +130,7 @@ button, input, select, textarea {
   position: fixed;
   height: 100vh;
   z-index: 100;
+  transition: var(--transition);
 }
 
 .main-content {
@@ -122,72 +151,72 @@ button, input, select, textarea {
 
 /* Typography */
 h1 {
-  font-size: 2.25rem;
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   margin-bottom: 8px;
-  background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-primary);
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 600;
   margin-bottom: 16px;
+  color: var(--text-primary);
 }
 
 h3 {
-  font-size: 1.125rem;
+  font-size: 1.05rem;
   font-weight: 600;
   margin-bottom: 8px;
+  color: var(--text-primary);
 }
 
 .text-secondary {
   color: var(--text-secondary);
 }
 
-/* Buttons */
+/* Premium Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 20px;
-  border-radius: 8px;
+  padding: 9px 18px;
+  border-radius: var(--border-radius);
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition);
   gap: 8px;
+  font-size: 0.9rem;
 }
 
 .btn-primary {
   background: var(--primary);
-  box-shadow: 0 0 12px var(--primary-glow);
+  color: #fff !important;
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  box-shadow: 0 0 20px var(--primary-glow);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(148, 163, 184, 0.08);
   border: 1px solid var(--border-color);
+  color: var(--text-primary);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(148, 163, 184, 0.15);
   border-color: var(--border-hover);
 }
 
-/* Interactive Gradebook Sheet Styles */
+/* Table Design */
 .grade-table-container {
   overflow-x: auto;
   border-radius: var(--border-radius);
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
 }
 
 .grade-table {
@@ -197,83 +226,92 @@ h3 {
 }
 
 .grade-table th {
-  background: rgba(15, 23, 42, 0.6);
-  padding: 16px;
+  background: rgba(148, 163, 184, 0.04);
+  padding: 14px;
   font-weight: 600;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-color);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
 }
 
 .grade-table td {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border-color);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
-/* Highlighting columns, rows, and cells on hover */
 .grade-table tr:hover {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.grade-cell-hover {
-  position: relative;
+  background: rgba(148, 163, 184, 0.02);
 }
 
 /* Expelled / Dropped Students */
 .student-expelled {
-  opacity: 0.35;
-  filter: grayscale(1);
-  background: rgba(239, 68, 68, 0.02) !important;
+  opacity: 0.4;
+  background: rgba(239, 68, 68, 0.01) !important;
 }
 
 /* New student highlight dot */
 .student-new-badge {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   background-color: var(--success);
   border-radius: 50%;
   margin-left: 8px;
-  box-shadow: 0 0 8px var(--success);
 }
 
-/* Grades badges styling */
+/* 10-point Grades Badges */
 .grade-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   font-weight: 600;
+  font-size: 0.85rem;
 }
 
-.grade-badge.grade-5 {
-  color: var(--grade-5);
-  background: var(--grade-5-bg);
-  box-shadow: 0 0 8px var(--grade-5-bg);
+/* Excellent: 9-10 */
+.grade-badge.grade-9,
+.grade-badge.grade-10 {
+  color: var(--color-excellent);
+  background: var(--color-excellent-bg);
 }
 
+/* Good: 7-8 */
+.grade-badge.grade-7,
+.grade-badge.grade-8 {
+  color: var(--color-good);
+  background: var(--color-good-bg);
+}
+
+/* Satisfactory: 5-6 */
+.grade-badge.grade-5,
+.grade-badge.grade-6 {
+  color: var(--color-sat);
+  background: var(--color-sat-bg);
+}
+
+/* Low Passing: 3-4 */
+.grade-badge.grade-3,
 .grade-badge.grade-4 {
-  color: var(--grade-4);
-  background: var(--grade-4-bg);
+  color: var(--color-low);
+  background: var(--color-low-bg);
 }
 
-.grade-badge.grade-3 {
-  color: var(--grade-3);
-  background: var(--grade-3-bg);
-}
-
+/* Fail: 0-2 */
+.grade-badge.grade-0,
+.grade-badge.grade-1,
 .grade-badge.grade-2 {
-  color: var(--grade-2);
-  background: var(--grade-2-bg);
-  box-shadow: 0 0 8px var(--grade-2-bg);
+  color: var(--color-fail);
+  background: var(--color-fail-bg);
 }
 
 .absence-badge {
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 700;
   display: inline-block;
@@ -301,22 +339,21 @@ h3 {
 }
 
 .toast {
-  background: rgba(19, 27, 46, 0.9);
+  background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  backdrop-filter: blur(12px);
   padding: 16px 20px;
   border-radius: var(--border-radius);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--text-primary);
-  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideIn {
   from {
-    transform: translateX(100%) scale(0.9);
+    transform: translateX(100%) scale(0.95);
     opacity: 0;
   }
   to {
@@ -324,3 +361,23 @@ h3 {
     opacity: 1;
   }
 }
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+

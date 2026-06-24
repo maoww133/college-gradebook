@@ -74,16 +74,21 @@ export default function TeacherAnalytics() {
     : '100%';
 
   // 2. Prepare Grade Distribution Chart Data
-  // Ensure we show grades 5, 4, 3, 2 even if count is 0
-  const distributionData = [5, 4, 3, 2].map(g => {
+  const distributionData = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(g => {
     const item = distribution.find(d => d.Grade === g);
     return {
-      name: `Оценка ${g}`,
+      name: `${g}`,
       Количество: item ? item.Count : 0
     };
-  });
+  }).reverse();
 
-  const COLORS = ['#10b981', '#84cc16', '#f59e0b', '#ef4444'];
+  const getGradeColor = (gradeNum) => {
+    if (gradeNum >= 9) return '#10b981'; // excellent
+    if (gradeNum >= 7) return '#84cc16'; // good
+    if (gradeNum >= 5) return '#f59e0b'; // sat
+    if (gradeNum >= 3) return '#f97316'; // low
+    return '#ef4444'; // fail
+  };
 
   // 3. Prepare Attendance Pie Data
   const pieData = [
@@ -120,7 +125,7 @@ export default function TeacherAnalytics() {
           <select 
             value={selectedGroup} 
             onChange={(e) => setSelectedGroup(e.target.value)}
-            style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '8px', color: '#fff', fontWeight: 500 }}
+            style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-primary)', fontWeight: 500 }}
           >
             {groups.map(g => <option key={g.Id} value={g.Id}>Группа: {g.Name}</option>)}
           </select>
@@ -143,9 +148,9 @@ export default function TeacherAnalytics() {
         </div>
         <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px' }}>
           <span style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--warning)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-            {topStudent ? topStudent.FullName : '—'}
+            {topStudent ? `${topStudent.FullName} (${topStudent.AvgGrade.toFixed(1)})` : '—'}
           </span>
-          <span className="text-secondary" style={{ fontSize: '0.85rem', marginTop: '12px' }}>Лучший студент ({topStudent?.AvgGrade ? topStudent.AvgGrade.toFixed(2) : '—'})</span>
+          <span className="text-secondary" style={{ fontSize: '0.85rem', marginTop: '4px' }}>Лучший студент</span>
         </div>
       </div>
 
@@ -159,7 +164,7 @@ export default function TeacherAnalytics() {
             <select
               value={selectedStudent}
               onChange={(e) => setSelectedStudent(e.target.value)}
-              style={{ padding: '6px 12px', background: 'rgba(15,23,42,0.4)', border: '1px solid var(--border-color)', borderRadius: '6px', color: '#fff', fontSize: '0.85rem' }}
+              style={{ padding: '6px 12px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '6px', color: 'var(--text-primary)', fontSize: '0.85rem' }}
             >
               <option value="">Сравнить со студентом</option>
               {students.map(s => <option key={s.Id} value={s.Id}>{s.FullName}</option>)}
@@ -170,7 +175,7 @@ export default function TeacherAnalytics() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendChartData}>
                 <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} />
-                <YAxis domain={[1, 5]} stroke="var(--text-muted)" fontSize={12} />
+                <YAxis domain={[0, 10]} stroke="var(--text-muted)" fontSize={12} />
                 <Tooltip contentStyle={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)' }} />
                 <Legend />
                 <Line type="monotone" dataKey="Средний балл группы" stroke="var(--primary)" strokeWidth={3} dot={{ r: 4 }} />
@@ -193,7 +198,7 @@ export default function TeacherAnalytics() {
                 <Tooltip contentStyle={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)' }} />
                 <Bar dataKey="Количество" radius={[6, 6, 0, 0]}>
                   {distributionData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={getGradeColor(Number(entry.name))} />
                   ))}
                 </Bar>
               </BarChart>
